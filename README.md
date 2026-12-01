@@ -153,7 +153,11 @@ $payload = JWT::decode($accessToken, $keys);
 
 *final class* — `rafalmasiarek\DashboardKitSso\Http\AuthorizeHandler` · [source](https://github.com/rafalmasiarek/php-dashboard-kit-addon-sso/blob/main/src/Http/AuthorizeHandler.php#L25)
 
-Handles the OAuth2 authorization endpoint. Validates incoming authorization requests, checks session state, and either redirects unauthenticated users to the login page (storing pending params in session) or issues an authorization code and redirects back to the client. Errors that cannot be redirected (invalid client_id, unregistered redirect_uri) are rendered via the oauth/error.twig template to prevent open-redirect attacks.
+Handles the OAuth2 authorization endpoint.
+
+Validates incoming authorization requests, checks session state, and either redirects unauthenticated users to the login page (storing pending params in session) or issues an authorization code and redirects back to the client.
+
+Errors that cannot be redirected (invalid client_id, unregistered redirect_uri) are rendered via the oauth/error.twig template to prevent open-redirect attacks.
 
 **Depends on:** `Twig`, `Auth`, [`AuthorizationService`](#authorizationservice)
 
@@ -193,7 +197,9 @@ public function __construct(Twig $view, Auth $auth, AuthorizationService $authSe
 public function handle(Request $request, Response $response): Response
 ```
 
-Handles GET /oauth/authorize. Flow: 1. Extract and validate query parameters. 2. Validate client_id and redirect_uri before any redirect (security boundary). 3. If user is not authenticated, store pending params in session and redirect to /login?from=... 4. If user is authenticated, issue an authorization code and redirect to redirect_uri.
+Handles GET /oauth/authorize.
+
+Flow: 1. Extract and validate query parameters. 2. Validate client_id and redirect_uri before any redirect (security boundary). 3. If user is not authenticated, store pending params in session and redirect to /login?from=... 4. If user is authenticated, issue an authorization code and redirect to redirect_uri.
 
 | Param | Type | Description |
 |---|---|---|
@@ -208,7 +214,9 @@ Handles GET /oauth/authorize. Flow: 1. Extract and validate query parameters. 2.
 
 *final class* — `rafalmasiarek\DashboardKitSso\Http\DiscoveryHandler` · [source](https://github.com/rafalmasiarek/php-dashboard-kit-addon-sso/blob/main/src/Http/DiscoveryHandler.php#L19)
 
-Serves the OpenID Connect discovery document. Responds to GET /.well-known/openid-configuration with a JSON object describing the issuer's supported endpoints, algorithms, and capabilities. This is the entry point for OIDC-compliant clients that auto-discover endpoints.
+Serves the OpenID Connect discovery document.
+
+Responds to GET /.well-known/openid-configuration with a JSON object describing the issuer's supported endpoints, algorithms, and capabilities. This is the entry point for OIDC-compliant clients that auto-discover endpoints.
 
 | Method | Visibility | Returns | Summary |
 |---|---|---|---|
@@ -258,7 +266,9 @@ Handles GET /.well-known/openid-configuration.
 
 *final class* — `rafalmasiarek\DashboardKitSso\Http\JwksHandler` · [source](https://github.com/rafalmasiarek/php-dashboard-kit-addon-sso/blob/main/src/Http/JwksHandler.php#L20)
 
-Serves the JSON Web Key Set (JWKS) document. Responds to GET /oauth/jwks.json with the public RSA key in JWK format. External clients and resource servers fetch this endpoint to verify JWT signatures without sharing a secret — no direct coordination needed.
+Serves the JSON Web Key Set (JWKS) document.
+
+Responds to GET /oauth/jwks.json with the public RSA key in JWK format. External clients and resource servers fetch this endpoint to verify JWT signatures without sharing a secret — no direct coordination needed.
 
 **Depends on:** [`RsaKeyManager`](#rsakeymanager)
 
@@ -310,7 +320,11 @@ Handles GET /oauth/jwks.json.
 
 *final class* — `rafalmasiarek\DashboardKitSso\Http\RevokeHandler` · [source](https://github.com/rafalmasiarek/php-dashboard-kit-addon-sso/blob/main/src/Http/RevokeHandler.php#L27)
 
-Handles the OAuth2 token revocation endpoint (POST /oauth/revoke). Implements RFC 7009: always returns 200 regardless of whether the token was found, to prevent probing for valid tokens. Supports access_token and refresh_token hints. When the hint is absent or ambiguous, tries both. When a refresh token is revoked, the associated access token JTI is also invalidated. When an access token is revoked, any refresh tokens sharing its JTI are also revoked.
+Handles the OAuth2 token revocation endpoint (POST /oauth/revoke).
+
+Implements RFC 7009: always returns 200 regardless of whether the token was found, to prevent probing for valid tokens. Supports access_token and refresh_token hints. When the hint is absent or ambiguous, tries both.
+
+When a refresh token is revoked, the associated access token JTI is also invalidated. When an access token is revoked, any refresh tokens sharing its JTI are also revoked.
 
 **Depends on:** [`TokenService`](#tokenservice), [`AccessTokenRepository`](#accesstokenrepository), [`RefreshTokenRepository`](#refreshtokenrepository)
 
@@ -352,7 +366,9 @@ public function __construct(TokenService $tokenService, AccessTokenRepository $a
 public function handle(Request $request, Response $response): Response
 ```
 
-Handles POST /oauth/revoke. Per RFC 7009 the server MUST return 200 even when the token is unknown or already revoked — the goal is idempotent invalidation, not error reporting.
+Handles POST /oauth/revoke.
+
+Per RFC 7009 the server MUST return 200 even when the token is unknown or already revoked — the goal is idempotent invalidation, not error reporting.
 
 | Param | Type | Description |
 |---|---|---|
@@ -374,7 +390,9 @@ Handles POST /oauth/revoke. Per RFC 7009 the server MUST return 200 even when th
 private function revoke(string $token, string $typeHint): void
 ```
 
-Attempts to revoke the token, trying the hinted type first. If the hint is 'refresh_token', tries refresh revocation then falls back to access token revocation. If the hint is 'access_token' or absent, tries access token revocation then falls back to refresh token revocation.
+Attempts to revoke the token, trying the hinted type first.
+
+If the hint is 'refresh_token', tries refresh revocation then falls back to access token revocation. If the hint is 'access_token' or absent, tries access token revocation then falls back to refresh token revocation.
 
 | Param | Type | Description |
 |---|---|---|
@@ -394,7 +412,9 @@ Attempts to revoke the token, trying the hinted type first. If the hint is 'refr
 private function revokeAccessToken(string $token): bool
 ```
 
-Decodes the JWT to extract the JTI and revokes the access token record. Also revokes any refresh tokens linked to the same JTI.
+Decodes the JWT to extract the JTI and revokes the access token record.
+
+Also revokes any refresh tokens linked to the same JTI.
 
 | Param | Type | Description |
 |---|---|---|
@@ -415,7 +435,9 @@ Decodes the JWT to extract the JTI and revokes the access token record. Also rev
 private function revokeRefreshToken(string $token): void
 ```
 
-Hashes the token and revokes the matching refresh token record. Also revokes the linked access token JTI when the refresh token is found.
+Hashes the token and revokes the matching refresh token record.
+
+Also revokes the linked access token JTI when the refresh token is found.
 
 | Param | Type | Description |
 |---|---|---|
@@ -427,7 +449,11 @@ Hashes the token and revokes the matching refresh token record. Also revokes the
 
 *final class* — `rafalmasiarek\DashboardKitSso\Http\TokenHandler` · [source](https://github.com/rafalmasiarek/php-dashboard-kit-addon-sso/blob/main/src/Http/TokenHandler.php#L26)
 
-Handles the OAuth2 token endpoint (POST /oauth/token). Supports two grant types: authorization_code — exchanges a code + PKCE verifier for a token pair. refresh_token      — rotates a refresh token for a new pair. All error responses follow RFC 6749 Section 5.2: {"error": "...", "error_description": "..."}
+Handles the OAuth2 token endpoint (POST /oauth/token).
+
+Supports two grant types: authorization_code — exchanges a code + PKCE verifier for a token pair. refresh_token      — rotates a refresh token for a new pair.
+
+All error responses follow RFC 6749 Section 5.2: {"error": "...", "error_description": "..."}
 
 **Depends on:** [`AuthCodeRepository`](#authcoderepository), [`PkceValidator`](#pkcevalidator), [`TokenService`](#tokenservice)
 
@@ -471,7 +497,9 @@ public function __construct(AuthCodeRepository $authCodes, PkceValidator $pkce, 
 public function handle(Request $request, Response $response): Response
 ```
 
-Handles POST /oauth/token. Reads application/x-www-form-urlencoded body, dispatches to the appropriate grant handler, and returns a JSON token response or error.
+Handles POST /oauth/token.
+
+Reads application/x-www-form-urlencoded body, dispatches to the appropriate grant handler, and returns a JSON token response or error.
 
 | Param | Type | Description |
 |---|---|---|
@@ -493,7 +521,9 @@ Handles POST /oauth/token. Reads application/x-www-form-urlencoded body, dispatc
 private function handleAuthorizationCode(array $body, Response $response): Response
 ```
 
-Processes the authorization_code grant. Validates: code existence, PKCE verifier, redirect_uri match, client_id match, user active status. On success: fetches the user row and issues a token pair.
+Processes the authorization_code grant.
+
+Validates: code existence, PKCE verifier, redirect_uri match, client_id match, user active status. On success: fetches the user row and issues a token pair.
 
 | Param | Type | Description |
 |---|---|---|
@@ -515,7 +545,9 @@ Processes the authorization_code grant. Validates: code existence, PKCE verifier
 private function handleRefreshToken(array $body, Response $response): Response
 ```
 
-Processes the refresh_token grant. Consumes the refresh token via TokenService::refresh(), re-fetches the user to ensure current email and role values are used (never trust stale JWT claims).
+Processes the refresh_token grant.
+
+Consumes the refresh token via TokenService::refresh(), re-fetches the user to ensure current email and role values are used (never trust stale JWT claims).
 
 | Param | Type | Description |
 |---|---|---|
@@ -598,7 +630,9 @@ Encodes $data as JSON and writes it to the response body.
 
 *final class* — `rafalmasiarek\DashboardKitSso\Http\UserInfoHandler` · [source](https://github.com/rafalmasiarek/php-dashboard-kit-addon-sso/blob/main/src/Http/UserInfoHandler.php#L22)
 
-Handles the OIDC UserInfo endpoint (GET /oauth/userinfo). Accepts a Bearer access token in the Authorization header, verifies the JWT signature, checks for revocation in the database, then re-fetches the user from the users table to return always-current claims (not cached JWT values).
+Handles the OIDC UserInfo endpoint (GET /oauth/userinfo).
+
+Accepts a Bearer access token in the Authorization header, verifies the JWT signature, checks for revocation in the database, then re-fetches the user from the users table to return always-current claims (not cached JWT values).
 
 **Depends on:** [`TokenService`](#tokenservice), [`AccessTokenRepository`](#accesstokenrepository)
 
@@ -638,7 +672,9 @@ public function __construct(TokenService $tokenService, AccessTokenRepository $a
 public function handle(Request $request, Response $response): Response
 ```
 
-Handles GET /oauth/userinfo. Validates the Bearer token, checks revocation, fetches the user and returns a JSON object with the claims authorized by the token's scopes.
+Handles GET /oauth/userinfo.
+
+Validates the Bearer token, checks revocation, fetches the user and returns a JSON object with the claims authorized by the token's scopes.
 
 | Param | Type | Description |
 |---|---|---|
@@ -700,7 +736,9 @@ Encodes $data as JSON and writes it to the response body.
 
 *final class* — `rafalmasiarek\DashboardKitSso\Keys\RsaKeyManager` · [source](https://github.com/rafalmasiarek/php-dashboard-kit-addon-sso/blob/main/src/Keys/RsaKeyManager.php#L18)
 
-Manages the RSA-2048 key pair used for JWT signing and JWKS publication. Generates the key pair on first use and persists the private key as a PEM file under {storageDir}/sso/private.pem. Subsequent calls load from file. The directory and file are created with mode 0700/0600 respectively.
+Manages the RSA-2048 key pair used for JWT signing and JWKS publication.
+
+Generates the key pair on first use and persists the private key as a PEM file under {storageDir}/sso/private.pem. Subsequent calls load from file. The directory and file are created with mode 0700/0600 respectively.
 
 **Depends on:** `\OpenSSLAsymmetricKey`
 
@@ -749,7 +787,9 @@ public function __construct(string $storageDir)
 public function getPrivateKey(): \OpenSSLAsymmetricKey
 ```
 
-Returns the private key resource for JWT signing. Generates and persists the key pair on first call if the PEM file does not exist.
+Returns the private key resource for JWT signing.
+
+Generates and persists the key pair on first call if the PEM file does not exist.
 
 **Returns:** `\OpenSSLAsymmetricKey`
 
@@ -791,7 +831,9 @@ Returns the public key resource for JWT verification and JWKS extraction.
 public function getJwks(): array
 ```
 
-Returns the JWK Set (JWKS) representation of the public key. The returned array is ready to be JSON-encoded and served at /oauth/jwks.json. The RSA modulus (n) and exponent (e) are base64url-encoded without padding.
+Returns the JWK Set (JWKS) representation of the public key.
+
+The returned array is ready to be JSON-encoded and served at /oauth/jwks.json. The RSA modulus (n) and exponent (e) are base64url-encoded without padding.
 
 **Returns:** `array{keys: array<int, array{kty: string, use: string, alg: string, kid: string, n: string, e: string}>}`
 
@@ -812,7 +854,9 @@ Returns the JWK Set (JWKS) representation of the public key. The returned array 
 private function generate(): void
 ```
 
-Generates the RSA-2048 key pair and writes the private key PEM to disk. Creates the storage directory with mode 0700 if it does not exist. The PEM file is written with mode 0600.
+Generates the RSA-2048 key pair and writes the private key PEM to disk.
+
+Creates the storage directory with mode 0700 if it does not exist. The PEM file is written with mode 0600.
 
 | Throws | When |
 |---|---|
@@ -879,7 +923,9 @@ Encodes binary data as base64url without padding.
 
 *final class* — `rafalmasiarek\DashboardKitSso\Repository\AccessTokenRepository` · [source](https://github.com/rafalmasiarek/php-dashboard-kit-addon-sso/blob/main/src/Repository/AccessTokenRepository.php#L17)
 
-Manages access token metadata in the sso_access_tokens table. The actual access token is a signed JWT; this table tracks its JTI (JWT ID) for revocation checks and admin UI listing. The JWT itself is not stored.
+Manages access token metadata in the sso_access_tokens table.
+
+The actual access token is a signed JWT; this table tracks its JTI (JWT ID) for revocation checks and admin UI listing. The JWT itself is not stored.
 
 | Method | Visibility | Returns | Summary |
 |---|---|---|---|
@@ -963,7 +1009,9 @@ Marks an access token as revoked by setting revoked_at to the current time.
 public function allByUser(string $userId): array
 ```
 
-Returns all non-expired, non-revoked access tokens for a given user. Used by the admin UI to display active sessions.
+Returns all non-expired, non-revoked access tokens for a given user.
+
+Used by the admin UI to display active sessions.
 
 | Param | Type | Description |
 |---|---|---|
@@ -984,7 +1032,9 @@ Returns all non-expired, non-revoked access tokens for a given user. Used by the
 public function allActive(): array
 ```
 
-Returns all active (non-expired, non-revoked) access tokens across all users. Used by the admin UI token listing.
+Returns all active (non-expired, non-revoked) access tokens across all users.
+
+Used by the admin UI token listing.
 
 **Returns:** `array<int, array{jti: string, client_id: string, user_id: string, scopes: string, expires_at: string, revoked_at: string\|null}>`
 
@@ -994,7 +1044,9 @@ Returns all active (non-expired, non-revoked) access tokens across all users. Us
 
 *final class* — `rafalmasiarek\DashboardKitSso\Repository\AuthCodeRepository` · [source](https://github.com/rafalmasiarek/php-dashboard-kit-addon-sso/blob/main/src/Repository/AuthCodeRepository.php#L17)
 
-Manages short-lived authorization codes in the sso_auth_codes table. Each code is single-use: consume() marks used_at and returns null on any subsequent call, preventing replay attacks.
+Manages short-lived authorization codes in the sso_auth_codes table.
+
+Each code is single-use: consume() marks used_at and returns null on any subsequent call, preventing replay attacks.
 
 | Method | Visibility | Returns | Summary |
 |---|---|---|---|
@@ -1038,7 +1090,9 @@ Persists a new authorization code.
 public function consume(string $code): ?array
 ```
 
-Atomically marks a code as used and returns its data. Returns null if the code does not exist, has already been used (used_at IS NOT NULL), or has expired.
+Atomically marks a code as used and returns its data.
+
+Returns null if the code does not exist, has already been used (used_at IS NOT NULL), or has expired.
 
 | Param | Type | Description |
 |---|---|---|
@@ -1052,7 +1106,9 @@ Atomically marks a code as used and returns its data. Returns null if the code d
 
 *final class* — `rafalmasiarek\DashboardKitSso\Repository\ClientRepository` · [source](https://github.com/rafalmasiarek/php-dashboard-kit-addon-sso/blob/main/src/Repository/ClientRepository.php#L18)
 
-Manages OAuth2 client records in the sso_clients table. Clients are identified by a client_id string. Public clients have no secret (client_secret_hash is NULL) and rely solely on PKCE. Confidential clients store a bcrypt hash of their secret.
+Manages OAuth2 client records in the sso_clients table.
+
+Clients are identified by a client_id string. Public clients have no secret (client_secret_hash is NULL) and rely solely on PKCE. Confidential clients store a bcrypt hash of their secret.
 
 | Method | Visibility | Returns | Summary |
 |---|---|---|---|
@@ -1114,7 +1170,9 @@ Returns all registered clients ordered by created_at descending.
 public function create(string $clientId, ?string $secret, string $name, array $redirectUris): void
 ```
 
-Creates a new OAuth2 client record. When $secret is non-null it is stored as a bcrypt hash. Pass null for public (PKCE-only) clients that authenticate solely via code_verifier. is_active/created_at are left to the schema's own defaults (1 / now).
+Creates a new OAuth2 client record.
+
+When $secret is non-null it is stored as a bcrypt hash. Pass null for public (PKCE-only) clients that authenticate solely via code_verifier. is_active/created_at are left to the schema's own defaults (1 / now).
 
 | Param | Type | Description |
 |---|---|---|
@@ -1177,7 +1235,9 @@ Enables or disables a client without deleting it.
 public function delete(string $clientId): void
 ```
 
-Permanently removes a client and all its associated tokens. Note: cascade deletes are not enforced by foreign keys here because the sso_* tables do not cross-reference sso_clients with FK constraints. Callers should revoke tokens separately if required.
+Permanently removes a client and all its associated tokens.
+
+Note: cascade deletes are not enforced by foreign keys here because the sso_* tables do not cross-reference sso_clients with FK constraints. Callers should revoke tokens separately if required.
 
 | Param | Type | Description |
 |---|---|---|
@@ -1196,7 +1256,9 @@ Permanently removes a client and all its associated tokens. Note: cascade delete
 public function validateRedirectUri(string $clientId, string $redirectUri): bool
 ```
 
-Checks whether a redirect URI is registered for a given client. Performs an exact string match against every URI stored in redirect_uris.
+Checks whether a redirect URI is registered for a given client.
+
+Performs an exact string match against every URI stored in redirect_uris.
 
 | Param | Type | Description |
 |---|---|---|
@@ -1232,7 +1294,9 @@ Returns the list of allowed redirect URIs for a client.
 
 *final class* — `rafalmasiarek\DashboardKitSso\Repository\RefreshTokenRepository` · [source](https://github.com/rafalmasiarek/php-dashboard-kit-addon-sso/blob/main/src/Repository/RefreshTokenRepository.php#L17)
 
-Manages refresh token records in the sso_refresh_tokens table. Refresh tokens are stored as SHA-256 hashes of the opaque token string. The plain token is only held in memory and returned to the client once.
+Manages refresh token records in the sso_refresh_tokens table.
+
+Refresh tokens are stored as SHA-256 hashes of the opaque token string. The plain token is only held in memory and returned to the client once.
 
 | Method | Visibility | Returns | Summary |
 |---|---|---|---|
@@ -1251,7 +1315,9 @@ Manages refresh token records in the sso_refresh_tokens table. Refresh tokens ar
 public function create(string $token, string $jti, string $clientId, string $userId, array $scopes, int $ttlSeconds): void
 ```
 
-Persists a new refresh token. The token string is hashed with SHA-256 before storage.
+Persists a new refresh token.
+
+The token string is hashed with SHA-256 before storage.
 
 | Param | Type | Description |
 |---|---|---|
@@ -1275,7 +1341,9 @@ Persists a new refresh token. The token string is hashed with SHA-256 before sto
 public function consume(string $token): ?array
 ```
 
-Validates and consumes a refresh token in a single operation. Hashes the plain token, looks it up, checks expiry and revocation status, then marks it as revoked. Returns the token row or null when invalid.
+Validates and consumes a refresh token in a single operation.
+
+Hashes the plain token, looks it up, checks expiry and revocation status, then marks it as revoked. Returns the token row or null when invalid.
 
 | Param | Type | Description |
 |---|---|---|
@@ -1296,7 +1364,9 @@ Validates and consumes a refresh token in a single operation. Hashes the plain t
 public function revokeByJti(string $jti): void
 ```
 
-Revokes all refresh tokens associated with a given access token JTI. Called when revoking an access token to also invalidate any refresh token that can produce new access tokens from the same grant.
+Revokes all refresh tokens associated with a given access token JTI.
+
+Called when revoking an access token to also invalidate any refresh token that can produce new access tokens from the same grant.
 
 | Param | Type | Description |
 |---|---|---|
@@ -1308,7 +1378,11 @@ Revokes all refresh tokens associated with a given access token JTI. Called when
 
 *final class* — `rafalmasiarek\DashboardKitSso\Schema\SsoSchemaProvider` · [source](https://github.com/rafalmasiarek/php-dashboard-kit-addon-sso/blob/main/src/Schema/SsoSchemaProvider.php#L22)
 
-Creates the database tables required by the SSO / OAuth2 system. Tables created: sso_clients        - registered OAuth2 clients. sso_auth_codes     - short-lived authorization codes for PKCE flow. sso_access_tokens  - issued JWT access tokens (tracked for revocation). sso_refresh_tokens - long-lived refresh tokens (stored as SHA-256 hashes). Called directly by SsoAddon::register() on every boot; all statements use IF NOT EXISTS.
+Creates the database tables required by the SSO / OAuth2 system.
+
+Tables created: sso_clients        - registered OAuth2 clients. sso_auth_codes     - short-lived authorization codes for PKCE flow. sso_access_tokens  - issued JWT access tokens (tracked for revocation). sso_refresh_tokens - long-lived refresh tokens (stored as SHA-256 hashes).
+
+Called directly by SsoAddon::register() on every boot; all statements use IF NOT EXISTS.
 
 **Depends on:** `PDO`
 
@@ -1347,7 +1421,9 @@ public function __construct(PDO $pdo)
 public function createSchema(): void
 ```
 
-Runs CREATE TABLE IF NOT EXISTS for all SSO tables. Detects driver via PDO::ATTR_DRIVER_NAME and delegates to the appropriate method.
+Runs CREATE TABLE IF NOT EXISTS for all SSO tables.
+
+Detects driver via PDO::ATTR_DRIVER_NAME and delegates to the appropriate method.
 
 </details>
 
@@ -1385,7 +1461,11 @@ Creates all SSO tables for SQLite.
 
 *final class* — `rafalmasiarek\DashboardKitSso\Service\AuthorizationService` · [source](https://github.com/rafalmasiarek/php-dashboard-kit-addon-sso/blob/main/src/Service/AuthorizationService.php#L20)
 
-Orchestrates the OAuth2 authorization code flow. Validates the incoming authorization request against registered client data, generates authorization codes, and determines whether a user is authenticated. Kept deliberately thin so that AuthorizeHandler remains the HTTP boundary.
+Orchestrates the OAuth2 authorization code flow.
+
+Validates the incoming authorization request against registered client data, generates authorization codes, and determines whether a user is authenticated.
+
+Kept deliberately thin so that AuthorizeHandler remains the HTTP boundary.
 
 **Depends on:** [`ClientRepository`](#clientrepository), [`AuthCodeRepository`](#authcoderepository)
 
@@ -1425,7 +1505,11 @@ public function __construct(ClientRepository $clients, AuthCodeRepository $authC
 public function validateRequest(string $responseType, string $clientId, string $redirectUri, string $codeChallenge, string $codeChallengeMethod): ?array
 ```
 
-Validates the core parameters of an authorization request. Checks: - response_type must be 'code' - code_challenge_method must be 'S256' (plain is not accepted) - client_id must resolve to an active client - redirect_uri must be registered for the client (exact match) Returns an error descriptor on failure, null on success.
+Validates the core parameters of an authorization request.
+
+Checks: - response_type must be 'code' - code_challenge_method must be 'S256' (plain is not accepted) - client_id must resolve to an active client - redirect_uri must be registered for the client (exact match)
+
+Returns an error descriptor on failure, null on success.
 
 | Param | Type | Description |
 |---|---|---|
@@ -1480,7 +1564,9 @@ Generates and persists an authorization code for an authenticated user.
 public function normalizeScopes(string $scopeString, array $allowedScopes): array
 ```
 
-Normalizes and filters a space-separated scope string. Unknown scopes are silently dropped. If the result is empty or 'openid' is absent, 'openid' is prepended.
+Normalizes and filters a space-separated scope string.
+
+Unknown scopes are silently dropped. If the result is empty or 'openid' is absent, 'openid' is prepended.
 
 | Param | Type | Description |
 |---|---|---|
@@ -1495,7 +1581,9 @@ Normalizes and filters a space-separated scope string. Unknown scopes are silent
 
 *final class* — `rafalmasiarek\DashboardKitSso\Service\PkceValidator` · [source](https://github.com/rafalmasiarek/php-dashboard-kit-addon-sso/blob/main/src/Service/PkceValidator.php#L15)
 
-Validates PKCE (Proof Key for Code Exchange) code verifiers against stored challenges. Supports the S256 method (RECOMMENDED, RFC 7636) and the plain method (fallback). S256 transforms the verifier as: BASE64URL(SHA256(ASCII(code_verifier))).
+Validates PKCE (Proof Key for Code Exchange) code verifiers against stored challenges.
+
+Supports the S256 method (RECOMMENDED, RFC 7636) and the plain method (fallback). S256 transforms the verifier as: BASE64URL(SHA256(ASCII(code_verifier))).
 
 | Method | Visibility | Returns | Summary |
 |---|---|---|---|
@@ -1512,7 +1600,9 @@ Validates PKCE (Proof Key for Code Exchange) code verifiers against stored chall
 public function validate(string $codeVerifier, string $codeChallenge, string $method): bool
 ```
 
-Validates a code_verifier against a previously stored code_challenge. For S256: computes base64url(sha256(codeVerifier)) and compares to codeChallenge. For plain: compares codeVerifier directly to codeChallenge.
+Validates a code_verifier against a previously stored code_challenge.
+
+For S256: computes base64url(sha256(codeVerifier)) and compares to codeChallenge. For plain: compares codeVerifier directly to codeChallenge.
 
 | Param | Type | Description |
 |---|---|---|
@@ -1528,7 +1618,9 @@ Validates a code_verifier against a previously stored code_challenge. For S256: 
 
 *final class* — `rafalmasiarek\DashboardKitSso\Service\TokenService` · [source](https://github.com/rafalmasiarek/php-dashboard-kit-addon-sso/blob/main/src/Service/TokenService.php#L21)
 
-Issues and refreshes OAuth2 token pairs (access token + refresh token). Access tokens are RS256-signed JWTs. Refresh tokens are opaque random strings whose SHA-256 hashes are stored in the database.
+Issues and refreshes OAuth2 token pairs (access token + refresh token).
+
+Access tokens are RS256-signed JWTs. Refresh tokens are opaque random strings whose SHA-256 hashes are stored in the database.
 
 **Depends on:** [`RsaKeyManager`](#rsakeymanager), [`AccessTokenRepository`](#accesstokenrepository), [`RefreshTokenRepository`](#refreshtokenrepository)
 
@@ -1574,7 +1666,9 @@ public function __construct(RsaKeyManager $keys, AccessTokenRepository $accessTo
 public function issueTokenPair(string $clientId, string $userId, string $email, string $role, ?string $firstName, ?string $lastName, array $scopes): array
 ```
 
-Issues a new access token + refresh token pair for an authenticated user. The 'name' claim is included only when the 'profile' scope is present. The 'email' claim is always included. The JTI is a UUID v4 used for revocation tracking.
+Issues a new access token + refresh token pair for an authenticated user.
+
+The 'name' claim is included only when the 'profile' scope is present. The 'email' claim is always included. The JTI is a UUID v4 used for revocation tracking.
 
 | Param | Type | Description |
 |---|---|---|
@@ -1601,7 +1695,9 @@ Issues a new access token + refresh token pair for an authenticated user. The 'n
 public function refresh(string $refreshToken, string $clientId, string $email, string $role, ?string $firstName, ?string $lastName): ?array
 ```
 
-Rotates a refresh token and issues a fresh token pair. The old refresh token is consumed (revoked) before the new pair is issued. Returns null when the refresh token is invalid, expired, or already used.
+Rotates a refresh token and issues a fresh token pair.
+
+The old refresh token is consumed (revoked) before the new pair is issued. Returns null when the refresh token is invalid, expired, or already used.
 
 | Param | Type | Description |
 |---|---|---|
@@ -1627,7 +1723,9 @@ Rotates a refresh token and issues a fresh token pair. The old refresh token is 
 public function decode(string $token): ?array
 ```
 
-Decodes and verifies an RS256 JWT using the public key. Returns the decoded payload as an associative array, or null on failure.
+Decodes and verifies an RS256 JWT using the public key.
+
+Returns the decoded payload as an associative array, or null on failure.
 
 | Param | Type | Description |
 |---|---|---|
@@ -1703,7 +1801,9 @@ Wires the OAuth2/OIDC SSO system into a dashboard-kit application.
 public static function register(App $app, ContainerInterface $container, array $config): void
 ```
 
-Registers the SSO addon into the Slim application. Must be called after Dashboard::create() has built the container and registered the Twig view, since this method injects template paths into the already-constructed FilesystemLoader.
+Registers the SSO addon into the Slim application.
+
+Must be called after Dashboard::create() has built the container and registered the Twig view, since this method injects template paths into the already-constructed FilesystemLoader.
 
 | Param | Type | Description |
 |---|---|---|
@@ -1724,7 +1824,9 @@ Registers the SSO addon into the Slim application. Must be called after Dashboar
 private static function syncConfigClients(ClientRepository $repo, array $clients, string $issuer): void
 ```
 
-Syncs config-declared OAuth2 clients into sso_clients on every boot. A redirect_uri starting with '/' is resolved relative to $issuer.
+Syncs config-declared OAuth2 clients into sso_clients on every boot.
+
+A redirect_uri starting with '/' is resolved relative to $issuer.
 
 | Param | Type | Description |
 |---|---|---|
@@ -1745,7 +1847,9 @@ Syncs config-declared OAuth2 clients into sso_clients on every boot. A redirect_
 private static function registerProtocolRoutes(App $app, ContainerInterface $container, string $dashboardPrefix, string $issuer): void
 ```
 
-Registers the public OAuth2 protocol routes. These routes are intentionally outside dashboard-kit's auth middleware because the authorize endpoint handles its own session check internally.
+Registers the public OAuth2 protocol routes.
+
+These routes are intentionally outside dashboard-kit's auth middleware because the authorize endpoint handles its own session check internally.
 
 | Param | Type | Description |
 |---|---|---|
@@ -1767,7 +1871,11 @@ Registers the public OAuth2 protocol routes. These routes are intentionally outs
 private static function registerAdminRoutes(App $app, ContainerInterface $container, string $dashboardPrefix): void
 ```
 
-Registers admin UI routes for SSO client and token management. All routes are protected by AuthMiddleware, CsrfMiddleware, and RoleMiddleware(['admin']). Routes: GET  /admin/sso/clients              — list clients POST /admin/sso/clients              — create client POST /admin/sso/clients/{id}/delete  — delete client GET  /admin/sso/tokens               — list active tokens POST /admin/sso/tokens/{jti}/revoke  — revoke token
+Registers admin UI routes for SSO client and token management.
+
+All routes are protected by AuthMiddleware, CsrfMiddleware, and RoleMiddleware(['admin']).
+
+Routes: GET  /admin/sso/clients              — list clients POST /admin/sso/clients              — create client POST /admin/sso/clients/{id}/delete  — delete client GET  /admin/sso/tokens               — list active tokens POST /admin/sso/tokens/{jti}/revoke  — revoke token
 
 | Param | Type | Description |
 |---|---|---|
